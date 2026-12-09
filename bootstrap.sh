@@ -13,7 +13,7 @@ readonly homebrew_installer="https://raw.githubusercontent.com/Homebrew/install/
 readonly agent_skills=(
   "raine/workmux coordinator merge rebase workmux worktree"
   "yoshiko-pg/difit *"
-  "mattpocock/skills grill-me handoff retro"
+  "mattpocock/skills grilling handoff retro"
 )
 
 # Stow reads .stowrc from the current directory, so run from the repo root
