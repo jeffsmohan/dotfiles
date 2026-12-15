@@ -11,3 +11,9 @@ was made in Oryx.
 1. In Oryx, open the layout and click **Download source**.
 2. `mkdir archive/<YYYYMMDD>/`.
 3. Copy the downloaded zip archive in.
+
+## Hardware notes
+
+- 2026-12-15: Enter (left thumb cluster) got flaky. Swapped its switch with the unmapped
+  key right of T. Enter is fine now, so expect the switch right of T to be partially
+  defective.
