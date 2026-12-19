@@ -44,6 +44,13 @@ if status is-interactive
     abbr gshs "git stash show -p"
     abbr gst "git status"
 
+    abbr wma "workmux add"
+    abbr wmA "workmux add -A"
+    abbr wmr "workmux remove"
+    abbr wmR "workmux remove -f"
+    abbr --set-cursor wmrev 'workmux add -A -p "/review {{pr}}" --foreach "pr:%"'
+    abbr --set-cursor wminv 'workmux add -A -p "/investigate {{issue}}" --foreach "issue:%"'
+
     abbr awsp "set -gx AWS_PROFILE"
 end
 
