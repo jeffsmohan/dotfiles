@@ -7,7 +7,9 @@
   "disableRemoteControl": true,
   "disableWorkflows": true,
   "env": {
-    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash"
+    "AWS_EC2_METADATA_DISABLED": "true",
+    "CLAUDE_CODE_SHELL": "/opt/homebrew/bin/bash",
+    "SAM_CLI_TELEMETRY": "0"
   },
   "hooks": {
     "Notification": [
@@ -68,21 +70,29 @@
     "deny": ["EnterPlanMode", "ExitPlanMode", "AskUserQuestion"]
   },
   "sandbox": {
+    "enableWeakerNetworkIsolation": true,
     "excludedCommands": [
+      "aws *",
       "gh *",
+      "git add *",
+      "git commit *",
       "git fetch",
       "git fetch *",
       "git ls-remote *",
       "git pull",
       "git pull *",
       "git push",
-      "git push *"
+      "git push *",
+      "sam *",
+      "workmux *"
     ],
     "filesystem": {
-      "allowWrite": ["~/.cache/uv"]
+      "allowWrite": ["~/.cache/uv", "~/.npm", "~/Library/Caches/pypoetry"],
+      "denyRead": ["~/.aws"]
     },
     "network": {
-      "allowLocalBinding": true
+      "allowLocalBinding": true,
+      "allowedDomains": ["files.pythonhosted.org", "pypi.org", "registry.npmjs.org"]
     }
   },
   "skipAutoPermissionPrompt": true,

@@ -1,0 +1,28 @@
+---
+status: approved
+date: 2026-12-18
+---
+
+# Improve Claude sandbox
+
+## Context and Problem Statement
+
+Many bash calls were being run inside the sandbox and failing, causing unnecessary churn.
+
+## Decision
+
+**We'll make the sandbox more permissive where safe. We'll mark commands excluded that
+must be run outside the sandbox.** Excluded commands still pass auto mode's classifier, so
+exclusion moves a command from sandbox to classifier.
+
+- **Widened:** `enableWeakerNetworkIsolation` lets Go tools reach the macOS trust service
+  (tested: sandboxed `gh` passes). Package registries and the npm and poetry caches open,
+  so install scripts run inside the sandbox rather than prompting a bypass.
+- **Excluded:** `git add`/`commit` (signing needs the Secretive socket), `aws`/`sam`,
+  `workmux` (needs tmux and `.git/worktrees`).
+- **Tightened:** `denyRead: ~/.aws`. Sandboxed code could read the SSO cache; AWS now goes
+  only through the classifier.
+- **Kept blocked:** the Secretive socket, since prompt-free signing (ADR 0008) means any
+  sandboxed process could sign as me; `.git/config`, the tmux socket, the Docker socket,
+  `~/.cache/pre-commit` and `~/.local/share/uv/tools`, each of which lets sandboxed code
+  run code outside the sandbox later.
