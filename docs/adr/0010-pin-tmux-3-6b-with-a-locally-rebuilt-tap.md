@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: deprecated
 date: 2026-08-19
 ---
 
@@ -44,3 +44,8 @@ formula.
 Two things bite when scripting this: `brew tap-new` makes a commit, which fails under
 `commit.gpgsign` unless the script overrides it, and the running tmux server survives the
 install unreachable, so it has to be killed.
+
+## Resolution
+
+tmux 3.8 shipped `d33d5b7`, and homebrew-core moved to 3.8a, so the pin was dropped before
+`bootstrap.sh` ever built it. The `Brewfile` now installs core's tmux.

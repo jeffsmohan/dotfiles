@@ -10,8 +10,6 @@ commit message. When an item is done, delete it rather than marking it done.
 
 ## Tooling
 
-- Track `formula/tmux@3.6b.rb` and teach `bootstrap.sh` to build the pinned tmux from it,
-  per ADR 0010
 - Script that automates per-machine setup, rather than the README list of manual steps:
   prompt for `user.email`, guide creating the Secretive key, register it with `gh`, set
   `user.signingkey`
