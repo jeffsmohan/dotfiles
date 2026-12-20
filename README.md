@@ -4,49 +4,64 @@ Personal machine configuration, version controlled.
 
 ## Getting started
 
-```
-git clone https://github.com/jeffsmohan/dotfiles.git
-cd dotfiles
-./bootstrap.sh
-```
+Once per machine, and all of it before the first commit from that machine: commits made
+earlier are unsigned and show as `Unverified` on GitHub.
 
-Over HTTPS, because SSH needs a key that does not exist yet. Re-run `bootstrap.sh` after a
-`git pull` to apply changes.
+1.  **Clone and bootstrap.** Clone over HTTPS, because SSH needs a key that does not exist
+    yet. Re-run `bootstrap.sh` after a `git pull` to apply changes.
 
-Then set the values this repo deliberately does not carry. Once per machine:
+    ```
+    git clone https://github.com/jeffsmohan/dotfiles.git
+    cd dotfiles
+    ./bootstrap.sh
+    ```
 
-```
-git config --file ~/.config/git/config.local user.email <address>
-```
+2.  **Set the values this repo deliberately does not carry.**
 
-One key per machine handles both jobs GitHub needs: signing commits and authenticating
-over SSH. It never leaves the machine, so it has to be made there. In
-[Secretive](https://github.com/maxgoedjen/secretive), create a key named `git` with
-**Authentication not required when Mac unlocked**. The name becomes the key comment, which
-is how the commands below pick it out once Secretive holds more than one key. Run them
-from a new shell, where `SSH_AUTH_SOCK` points at the Secretive agent:
+    ```
+    git config --file ~/.config/git/config.local user.email <address>
+    ```
 
-```
-gh auth login
-gh auth refresh -h github.com -s admin:ssh_signing_key -s admin:public_key
-ssh-add -L | grep git@secretive > ~/.ssh/id_secretive_git.pub
-gh ssh-key add --type signing ~/.ssh/id_secretive_git.pub
-gh ssh-key add --type authentication ~/.ssh/id_secretive_git.pub
-git config --file ~/.config/git/config.local user.signingkey ~/.ssh/id_secretive_git.pub
-```
+3.  **Set up a key for signing and pushing.** One key per machine handles both jobs GitHub
+    needs: signing commits and authenticating over SSH. It never leaves the machine, so it
+    has to be made there.
 
-GitHub keeps signing and authentication keys in separate lists and consults each only for
-its own purpose, so the same key is registered twice: once to verify commits, once to push
-them.
+    1.  Open [Secretive](https://github.com/maxgoedjen/secretive) (installed by
+        bootstrap), which starts its agent, and create a key named `git` with
+        **Authentication not required when Mac unlocked**. The name becomes the key
+        comment, which is how the commands below pick it out once Secretive holds more
+        than one key.
+    2.  Open a new shell, where `SSH_AUTH_SOCK` points at the Secretive agent, and log in
+        to GitHub. When it offers to upload an SSH key, skip it: it only knows the files
+        in `~/.ssh`, and the next steps register the Secretive key.
 
-With a key that can authenticate, the clone can move off HTTPS:
+        ```
+        gh auth login
+        gh auth refresh -h github.com -s admin:ssh_signing_key -s admin:public_key
+        ```
 
-```
-git remote set-url origin git@github.com:jeffsmohan/dotfiles.git
-```
+    3.  Export the public key and register it with GitHub twice. GitHub keeps signing and
+        authentication keys in separate lists and consults each only for its own purpose:
+        one verifies commits, the other pushes them.
 
-Do all of this before committing from the machine, not after: unsigned commits are marked
-`Unverified` on GitHub.
+        ```
+        ssh-add -L | grep git@secretive > ~/.ssh/id_secretive_git.pub
+        # The title defaults to the key comment; if GitHub rejects it as non-ASCII, pass --title
+        gh ssh-key add --type signing ~/.ssh/id_secretive_git.pub
+        gh ssh-key add --type authentication ~/.ssh/id_secretive_git.pub
+        ```
+
+    4.  Sign commits with it:
+
+        ```
+        git config --file ~/.config/git/config.local user.signingkey ~/.ssh/id_secretive_git.pub
+        ```
+
+    5.  Move the clone off HTTPS, now that a key can authenticate:
+
+        ```
+        git remote set-url origin git@github.com:jeffsmohan/dotfiles.git
+        ```
 
 ## Principles
 

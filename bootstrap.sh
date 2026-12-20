@@ -26,6 +26,10 @@ say() {
   printf '\n==> %s\n' "$1"
 }
 
+warn() {
+  printf 'bootstrap: warning: %s\n' "$1" >&2
+}
+
 die() {
   printf 'bootstrap: %s\n' "$1" >&2
   exit 1
@@ -150,6 +154,12 @@ fi
 echo "Stowing: ${packages[*]}"
 if ! stow --restow "${packages[@]}"; then
   die "Stow changed nothing. Move the file it named above aside, then re-run."
+fi
+
+# Git reads ~/.gitconfig after ~/.config/git/config, so a leftover one silently
+# overrides the stowed settings (a stale signingkey breaks every commit).
+if [[ -e "$HOME/.gitconfig" ]]; then
+  warn "A leftover ~/.gitconfig overrides the stowed git config. Move it aside."
 fi
 
 say "Claude Code settings"
